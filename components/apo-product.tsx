@@ -1,24 +1,24 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowUpRight, Check, Heart, Plus, ShieldCheck, ShoppingBag, Star, Truck } from 'lucide-react'
-import { useState } from 'react'
-import { categories, money, type Product } from '@/lib/apo'
-import { categoryIcons, Trail, useStore } from './apo-shell'
+import Image from 'next/image'
+import { ArrowUpRight, Check, Heart, Plus } from 'lucide-react'
+import { categories, categoryPath, imagePath, inStock, money, productPath, type Product } from '@/lib/apo'
+import { categoryIcons, useStore } from './apo-shell'
 
-export function CategoryCards() { return <div className="category-grid">{categories.map((category, index) => {const Icon = categoryIcons[index]; return <Link href={`/catalog?category=${category.id}`} className="category-card" key={category.id}><div><span className="category-icon"><Icon size={26} strokeWidth={1.6}/></span><ArrowUpRight size={17}/></div><b>{category.name}</b></Link>})}</div> }
-export function ProductArt({product}: {product: Product}) { return <div className={`product-art art-${product.art}`} role="img" aria-label={`Ілюстрація: ${product.name}`}/> }
-export function ProductCard({product}: {product: Product}) {
-  const { change, favorites, toggle, lines } = useStore()
-  const added = lines.some(line => line.id === product.id && line.variant === 0)
-  return <article className="product-card"><div className="product-media"><Link href={`/product/${product.id}`} tabIndex={-1} aria-hidden="true"><ProductArt product={product}/></Link>{product.badge && <span className="badge">{product.badge}</span>}<button type="button" className="favorite" aria-label={`Обране: ${product.name}`} aria-pressed={favorites.includes(product.id)} onClick={() => toggle(product.id)}><Heart size={19}/></button></div><div className="product-copy"><span className="muted">{product.brand} · {product.type}</span><Link href={`/product/${product.id}`} className="product-title">{product.name}</Link><div className="product-bottom"><span><strong>{money(product.variants[0].price)}</strong>{product.old && <del>{money(product.old)}</del>}</span><button type="button" className="add" aria-label={`Додати в кошик: ${product.name}`} onClick={() => change(product.id, 0, 1)}>{added ? <Check size={19}/> : <Plus size={21}/>}</button></div></div></article>
+export function CategoryCards() {
+  return <div className="category-grid">{categories.map((category, index) => { const Icon = categoryIcons[index]; return <Link href={categoryPath(category.id)} className="category-card" key={category.id}><div><span className="category-icon"><Icon size={26} strokeWidth={1.6}/></span><ArrowUpRight size={17}/></div><b>{category.name}</b></Link> })}</div>
 }
-
-const tabs = ['Опис', 'Характеристики', 'Відгуки'] as const
-export function ProductDetail({product}: {product: Product}) {
-  const [variant, setVariant] = useState(0)
-  const [tab, setTab] = useState<(typeof tabs)[number]>('Опис')
-  const { lines, change, favorites, toggle } = useStore()
-  const quantity = lines.find(line => line.id === product.id && line.variant === variant)?.quantity ?? 0
-  return <main id="main" className="wrap inner-page"><Trail current={product.name} parent="Каталог"/><div className="detail-grid"><div className="detail-art"><ProductArt product={product}/>{product.badge && <span className="badge">{product.badge}</span>}</div><section className="detail-copy"><span className="eyebrow">{product.brand} / {product.type}</span><h1>{product.name}</h1><button className="rating" onClick={() => {setTab('Відгуки'); document.getElementById('product-info')?.scrollIntoView({block:'start', behavior:'smooth'})}}><Star size={17}/> Приклад відгуку</button><p>{product.description}</p><fieldset className="variants"><legend>{product.category === 'devices' ? 'Тип манжети' : 'Варіант упаковки'}</legend>{product.variants.map((item, index) => <label key={item.label} className="variant"><input type="radio" name="variant" checked={index === variant} onChange={() => setVariant(index)}/><span>{item.label}</span></label>)}</fieldset><div className="detail-price"><strong>{money(product.variants[variant].price)}</strong>{variant === 0 && product.old && <del>{money(product.old)}</del>}</div><div className="detail-actions"><button className="action primary" onClick={() => change(product.id, variant, 1)}><ShoppingBag size={19}/> Додати в кошик</button><button className="favorite detail-favorite" aria-label="Додати до обраного" aria-pressed={favorites.includes(product.id)} onClick={() => toggle(product.id)}><Heart size={22}/></button></div>{quantity > 0 && <Link className="section-link" href="/checkout">У кошику: {quantity} шт. <ArrowUpRight size={17}/></Link>}<div className="detail-notes"><span><Truck size={19}/> Доставка по Україні</span><span><ShieldCheck size={19}/> Демонстраційна картка</span></div></section></div><section id="product-info" className="info"><h2 className="sr-only">Інформація про товар</h2><div className="tabs" aria-label="Розділи інформації">{tabs.map(name => <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>)}</div><div className="info-content" aria-live="polite">{tab === 'Опис' ? <p>{product.description}</p> : tab === 'Характеристики' ? <dl><div><dt>Бренд</dt><dd>{product.brand}</dd></div><div><dt>Тип товару</dt><dd>{product.type}</dd></div><div><dt>Обраний варіант</dt><dd>{product.variants[variant].label}</dd></div><div><dt>Категорія</dt><dd>{categories.find(c => c.id === product.category)?.name}</dd></div></dl> : <article><span className="eyebrow">ПРИКЛАД · НЕ РЕАЛЬНИЙ ВІДГУК</span><h3>Приклад відгуку покупця</h3><p>Зручно, що можна порівняти варіанти упаковки перед додаванням у кошик.</p></article>}</div></section></main>
+export function ProductArt({product, view = 0, decorative = false, priority = false}: {product: Product; view?: number; decorative?: boolean; priority?: boolean}) {
+  return <div className={`product-art view-${view}`}><Image src={imagePath(product.art)} alt={decorative ? '' : `${product.name}${view ? ' — деталь упаковки' : ''} (ілюстрація)`} width={440} height={440} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined}/></div>
+}
+export function ProductCard({product}: {product: Product}) {
+  const { add, favorites, toggle, lines } = useStore()
+  const variant = product.variants.findIndex((_, index) => inStock(product, index))
+  const shown = Math.max(0, variant)
+  const added = lines.some(line => line.id === product.id && line.variant === variant)
+  return <article className="product-card" data-buy-scope>
+    <div className="product-media"><Link href={productPath(product.id)} tabIndex={-1} aria-hidden="true"><ProductArt product={product}/></Link>{product.badge && <span className="badge">{product.badge}</span>}<button type="button" className="favorite" aria-label={`Обране: ${product.name}`} aria-pressed={favorites.includes(product.id)} onClick={() => toggle(product.id)}><Heart size={19}/></button></div>
+    <div className="product-copy"><span className="muted">{product.brand} · {product.type}</span><Link href={productPath(product.id)} className="product-title">{product.name}</Link><div className="product-bottom"><span><strong>{money(product.variants[shown].price)}</strong>{shown === 0 && product.old && <del>{money(product.old)}</del>}</span><button type="button" className="add" disabled={variant < 0} aria-label={`Додати в кошик: ${product.name}`} onClick={event => add(product, variant, 1, event.currentTarget)}>{added ? <Check size={19}/> : <Plus size={21}/>}</button></div></div>
+  </article>
 }
