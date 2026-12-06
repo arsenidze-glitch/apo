@@ -2,13 +2,10 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowUpRight, Check, Heart, Plus } from 'lucide-react'
-import { categories, categoryPath, imagePath, inStock, money, productPath, type Product } from '@/lib/apo'
-import { categoryIcons, useStore } from './apo-shell'
+import { Check, Heart, Plus } from 'lucide-react'
+import { imagePath, inStock, money, productPath, type Product } from '@/lib/apo'
+import { useStore } from './apo-shell'
 
-export function CategoryCards() {
-  return <div className="category-grid">{categories.map((category, index) => { const Icon = categoryIcons[index]; return <Link href={categoryPath(category.id)} className="category-card" key={category.id}><div><span className="category-icon"><Icon size={26} strokeWidth={1.6}/></span><ArrowUpRight size={17}/></div><b>{category.name}</b></Link> })}</div>
-}
 export function ProductArt({product, view = 0, decorative = false, priority = false}: {product: Product; view?: number; decorative?: boolean; priority?: boolean}) {
   return <div className={`product-art view-${view}`}><Image src={imagePath(product.art)} alt={decorative ? '' : `${product.name}${view ? ' — деталь упаковки' : ''} (ілюстрація)`} width={440} height={440} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined}/></div>
 }

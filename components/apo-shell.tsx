@@ -3,11 +3,10 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createContext, useContext, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { ArrowUpRight, Baby, Check, ChevronRight, Cross, Droplets, Grid2X2, Heart, HeartPulse, Leaf, MapPin, Pill, Search, ShoppingBag, Stethoscope, UserRound } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronRight, Cross, Grid2X2, Heart, MapPin, Search, ShoppingBag, UserRound } from 'lucide-react'
 import { categories, categoryPath, imagePath, inStock, type Product } from '@/lib/apo'
 import { footerLinks } from '@/lib/apo-content'
 
-export const categoryIcons = [Pill, Leaf, Droplets, Baby, Stethoscope, HeartPulse]
 type Line = { id: string; variant: number; quantity: number }
 const Store = createContext<{ lines: Line[]; change: (id: string, variant: number, amount: number) => void; add: (product: Product, variant: number, amount: number, trigger: HTMLElement) => void; clear: () => void; favorites: string[]; toggle: (id: string) => void; ready: boolean } | null>(null)
 export function useStore() { const store = useContext(Store); if (!store) throw new Error('Missing storefront provider'); return store }
