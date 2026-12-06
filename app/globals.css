@@ -227,8 +227,26 @@ select, .form-fields input { border: 1px solid var(--line); border-radius: 7px; 
 .info-content { padding: 17px; min-height: 110px; }
 .info-content dl > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .info-content h3 { font-weight: 800; margin-block: 4px; }
-.checkout-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .53fr); align-items: start; gap: 16px; }
-.checkout-main { display: flex; flex-direction: column; gap: 13px; }
+[data-store-ready]:has(> .checkout-page) > header { border-bottom: 1px solid var(--line); }
+[data-store-ready]:has(> .checkout-page) .navstrip { display: none; }
+.checkout-page .trail { margin-bottom: 14px; }
+.checkout-heading { background: transparent; color: var(--foreground); }
+.checkout-heading h1 { font-size: clamp(32px, 4.2vw, 52px); }
+.checkout-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .45fr); align-items: start; gap: clamp(14px, 2.4vw, 32px); }
+.checkout-main { display: flex; flex-direction: column; gap: 14px; }
+.checkout-step { display: flex; align-items: center; gap: 10px; }
+.checkout-step > span { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--soft); color: var(--primary); font-size: 14px; }
+.checkout-grid .form-fields { gap: 12px; }
+.checkout-grid .variant { max-width: 100%; }
+.checkout-grid .variant span { min-height: 44px; display: flex; align-items: center; }
+.checkout-grid .checkout-summary { background: var(--primary); color: var(--surface); border-color: var(--primary); }
+.checkout-summary .grand { border-color: currentColor; }
+.checkout-summary .grand strong { font-variant-numeric: tabular-nums; text-align: right; }
+.checkout-summary .action.primary { background: var(--accent); color: var(--foreground); border-color: var(--accent); }
+.checkout-summary .action.primary:hover { background: var(--soft); color: var(--foreground); }
+.checkout-summary .action:focus-visible { outline-color: var(--surface); }
+.checkout-summary .summary-note { color: var(--surface); align-items: flex-start; }
+.checkout-summary .summary-note svg { margin-top: 2px; }
 .panel { padding: clamp(13px, 2vw, 23px); }
 .panel h2 { margin-bottom: 12px; }
 .order-line { display: grid; grid-template-columns: 57px minmax(100px,1fr) auto auto 34px; align-items: center; gap: 8px; padding-block: 9px; border-top: 1px solid var(--line); }
